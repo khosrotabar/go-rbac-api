@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: go-rbac-api-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rbac_db
+      POSTGRES_USER: rbac_user
+      POSTGRES_PASSWORD: rbac_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+

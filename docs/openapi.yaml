@@ -1,0 +1,1416 @@
+openapi: 3.0.3
+info:
+  title: Go RBAC API
+  version: 0.1.0
+  description: REST API for centralized RBAC, service authorization, local sessions, external identity sync, and audit logs.
+servers:
+  - url: http://localhost:8080
+    description: Local HTTP server
+tags:
+  - name: Health
+  - name: Auth
+  - name: Users
+  - name: Roles
+  - name: Permissions
+  - name: Assignments
+  - name: Service Clients
+  - name: Runtime Authorization
+  - name: Identities
+  - name: Audit Logs
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /metrics:
+    get:
+      tags: [Health]
+      summary: Prometheus metrics
+      responses:
+        "200":
+          description: Prometheus metrics text
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login with local email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login succeeded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/LoginResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh a local session
+      description: Uses the current local session in the Authorization header. No Bearer prefix is required.
+      security:
+        - AdminSessionAuth: []
+      responses:
+        "200":
+          description: Refreshed session
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/RefreshResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout current local session
+      security:
+        - AdminSessionAuth: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: Revoke all current user's sessions
+      security:
+        - AdminSessionAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogoutAllRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/sessions:
+    get:
+      tags: [Auth]
+      summary: List current user's sessions
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Session list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ListSessionsResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/sessions/{id}:
+    delete:
+      tags: [Auth]
+      summary: Revoke one current-user session
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/introspect:
+    post:
+      tags: [Auth]
+      summary: Introspect a local user session
+      description: Runtime API for trusted services. Requires service credentials and X-User-Session.
+      security:
+        - ServiceName: []
+          ServiceKey: []
+          UserSession: []
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/IntrospectSessionResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/authorize:
+    post:
+      tags: [Runtime Authorization]
+      summary: Check whether a user can perform an action
+      security:
+        - ServiceName: []
+          ServiceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorizeRequest"
+      responses:
+        "200":
+          description: Authorization decision
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AuthorizeResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/identities/sync:
+    post:
+      tags: [Identities]
+      summary: Create or update an external identity
+      security:
+        - ServiceName: []
+          ServiceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncIdentityRequest"
+      responses:
+        "200":
+          description: Synced identity
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SyncIdentityResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/users:
+    get:
+      tags: [Users]
+      summary: List users
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: email
+          in: query
+          schema: { type: string, format: email }
+        - name: username
+          in: query
+          schema: { type: string }
+        - name: is_active
+          in: query
+          schema: { type: boolean }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: User list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ListUsersResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Users]
+      summary: Create user
+      security:
+        - AdminSessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/UserResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user by ID
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/User"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Users]
+      summary: Update user
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/User"
+        "400":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Users]
+      summary: Delete user
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+  /api/v1/users/{user_id}/roles:
+    get:
+      tags: [Assignments]
+      summary: List roles assigned to a user
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      responses:
+        "200":
+          description: User roles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/UserRoleResponse"
+  /api/v1/users/{user_id}/roles/{role_id}:
+    post:
+      tags: [Assignments]
+      summary: Assign role to user
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+        - $ref: "#/components/parameters/RoleID"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/UserRoleResponse"
+    delete:
+      tags: [Assignments]
+      summary: Remove role from user
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+        - $ref: "#/components/parameters/RoleID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+  /api/v1/roles:
+    get:
+      tags: [Roles]
+      summary: List roles
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: service
+          in: query
+          schema: { type: string, example: billing }
+        - name: is_active
+          in: query
+          schema: { type: boolean }
+        - name: is_system
+          in: query
+          schema: { type: boolean }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Role list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ListRolesResponse"
+    post:
+      tags: [Roles]
+      summary: Create role
+      security:
+        - AdminSessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/Role"
+  /api/v1/roles/lookup:
+    get:
+      tags: [Roles]
+      summary: Get role by service and name
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: service
+          in: query
+          schema: { type: string, default: global }
+        - name: name
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          $ref: "#/components/responses/Role"
+  /api/v1/roles/{id}:
+    get:
+      tags: [Roles]
+      summary: Get role by ID
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Role"
+    patch:
+      tags: [Roles]
+      summary: Update role
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoleRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Role"
+    delete:
+      tags: [Roles]
+      summary: Delete role
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+  /api/v1/roles/{role_id}/permissions:
+    get:
+      tags: [Assignments]
+      summary: List permissions assigned to a role
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RoleID"
+      responses:
+        "200":
+          description: Role permissions
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/RolePermissionResponse"
+  /api/v1/roles/{role_id}/permissions/{permission_id}:
+    post:
+      tags: [Assignments]
+      summary: Assign permission to role
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RoleID"
+        - $ref: "#/components/parameters/PermissionID"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/RolePermissionResponse"
+    delete:
+      tags: [Assignments]
+      summary: Remove permission from role
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RoleID"
+        - $ref: "#/components/parameters/PermissionID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+  /api/v1/permissions:
+    get:
+      tags: [Permissions]
+      summary: List permissions
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: service
+          in: query
+          schema: { type: string }
+        - name: resource
+          in: query
+          schema: { type: string }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: is_active
+          in: query
+          schema: { type: boolean }
+        - name: is_system
+          in: query
+          schema: { type: boolean }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Permission list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ListPermissionsResponse"
+    post:
+      tags: [Permissions]
+      summary: Create permission
+      security:
+        - AdminSessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePermissionRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/Permission"
+  /api/v1/permissions/lookup:
+    get:
+      tags: [Permissions]
+      summary: Get permission by service, resource, and action
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: service
+          in: query
+          schema: { type: string, default: global }
+        - name: resource
+          in: query
+          required: true
+          schema: { type: string }
+        - name: action
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          $ref: "#/components/responses/Permission"
+  /api/v1/permissions/by-name:
+    get:
+      tags: [Permissions]
+      summary: Get permission by full name
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+            example: billing.invoices.approve
+      responses:
+        "200":
+          $ref: "#/components/responses/Permission"
+  /api/v1/permissions/{id}:
+    get:
+      tags: [Permissions]
+      summary: Get permission by ID
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Permission"
+    patch:
+      tags: [Permissions]
+      summary: Update permission
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePermissionRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Permission"
+    delete:
+      tags: [Permissions]
+      summary: Delete permission
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+  /api/v1/service-clients:
+    get:
+      tags: [Service Clients]
+      summary: List service clients
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: is_active
+          in: query
+          schema: { type: boolean }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Service client list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ListServiceClientsResponse"
+    post:
+      tags: [Service Clients]
+      summary: Create service client
+      description: Plain API key is returned only once.
+      security:
+        - AdminSessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceClientRequest"
+      responses:
+        "201":
+          description: Created service client and plain API key
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/CreateServiceClientResponse"
+  /api/v1/service-clients/{id}:
+    get:
+      tags: [Service Clients]
+      summary: Get service client by ID
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Service client
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ServiceClientResponse"
+    delete:
+      tags: [Service Clients]
+      summary: Delete service client
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          $ref: "#/components/responses/Message"
+  /api/v1/audit-logs:
+    get:
+      tags: [Audit Logs]
+      summary: List audit logs
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - name: actor_user_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: event_type
+          in: query
+          schema: { type: string }
+        - name: target_type
+          in: query
+          schema: { type: string }
+        - name: target_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: service
+          in: query
+          schema: { type: string }
+        - name: resource
+          in: query
+          schema: { type: string }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: allowed
+          in: query
+          schema: { type: boolean }
+        - name: request_id
+          in: query
+          schema: { type: string }
+        - name: trace_id
+          in: query
+          schema: { type: string }
+        - name: created_from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: created_to
+          in: query
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: Audit log list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ListAuditLogsResponse"
+  /api/v1/audit-logs/{id}:
+    get:
+      tags: [Audit Logs]
+      summary: Get audit log by ID
+      security:
+        - AdminSessionAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Audit log
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AuditLogResponse"
+components:
+  securitySchemes:
+    AdminSessionAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Local RBAC session, for example rbac_sess_...
+    ServiceName:
+      type: apiKey
+      in: header
+      name: X-Service-Name
+    ServiceKey:
+      type: apiKey
+      in: header
+      name: X-Service-Key
+    UserSession:
+      type: apiKey
+      in: header
+      name: X-User-Session
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    UserID:
+      name: user_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    RoleID:
+      name: role_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PermissionID:
+      name: permission_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+        maximum: 100
+    Offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Message:
+      description: Message response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MessageResponse"
+    User:
+      description: User response
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserResponse"
+    Role:
+      description: Role response
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/RoleResponse"
+    Permission:
+      description: Permission response
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PermissionResponse"
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+    MessageResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: deleted successfully
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: validation failed
+            reason:
+              type: string
+            trace_id:
+              type: string
+            request_id:
+              type: string
+            timestamp:
+              type: string
+              format: date-time
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: admin@example.com
+        password:
+          type: string
+          format: password
+          example: Admin@123456!
+    LoginResponse:
+      type: object
+      properties:
+        session:
+          type: string
+          example: rbac_sess_example
+    RefreshResponse:
+      $ref: "#/components/schemas/LoginResponse"
+    LogoutAllRequest:
+      type: object
+      properties:
+        keep_current:
+          type: boolean
+          default: false
+    CreateUserRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+          description: Required for local users. Never returned by the API.
+        identity_provider:
+          type: string
+          default: local
+        external_subject:
+          type: string
+          description: Optional for local users.
+        first_name:
+          type: string
+        last_name:
+          type: string
+        is_active:
+          type: boolean
+        is_verified:
+          type: boolean
+    UpdateUserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        identity_provider:
+          type: string
+        external_subject:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        is_active:
+          type: boolean
+        is_verified:
+          type: boolean
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        identity_provider:
+          type: string
+          example: local
+        external_subject:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        is_active:
+          type: boolean
+        is_verified:
+          type: boolean
+        last_login_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ListUsersResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserResponse"
+        total:
+          type: integer
+          format: int64
+        limit:
+          type: integer
+        offset:
+          type: integer
+    CreateRoleRequest:
+      type: object
+      required: [name]
+      properties:
+        service:
+          type: string
+          default: global
+        name:
+          type: string
+          example: finance_manager
+        display_name:
+          type: string
+        description:
+          type: string
+        is_system:
+          type: boolean
+        is_active:
+          type: boolean
+    UpdateRoleRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+        description:
+          type: string
+        is_active:
+          type: boolean
+    RoleResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        service: { type: string }
+        name: { type: string }
+        display_name: { type: string }
+        description: { type: string }
+        is_system: { type: boolean }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ListRolesResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleResponse"
+        total: { type: integer, format: int64 }
+        limit: { type: integer }
+        offset: { type: integer }
+    CreatePermissionRequest:
+      type: object
+      required: [resource, action]
+      properties:
+        service:
+          type: string
+          default: global
+        resource:
+          type: string
+          example: invoices
+        action:
+          type: string
+          example: approve
+        display_name:
+          type: string
+        description:
+          type: string
+        is_system:
+          type: boolean
+        is_active:
+          type: boolean
+    UpdatePermissionRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+        description:
+          type: string
+        is_active:
+          type: boolean
+    PermissionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        service: { type: string }
+        resource: { type: string }
+        action: { type: string }
+        name:
+          type: string
+          example: billing.invoices.approve
+        display_name: { type: string }
+        description: { type: string }
+        is_system: { type: boolean }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ListPermissionsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PermissionResponse"
+        total: { type: integer, format: int64 }
+        limit: { type: integer }
+        offset: { type: integer }
+    AuthorizeRequest:
+      type: object
+      required: [service, resource, action]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          description: Optional when identity_provider and subject are provided.
+        identity_provider:
+          type: string
+          default: local
+        subject:
+          type: string
+        service:
+          type: string
+          example: billing
+        resource:
+          type: string
+          example: invoices
+        action:
+          type: string
+          example: approve
+        metadata:
+          type: object
+          additionalProperties: true
+    AuthorizeResponse:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+        reason:
+          type: string
+        permission:
+          type: string
+          example: billing.invoices.approve
+        matched_role_id:
+          type: string
+          format: uuid
+          nullable: true
+        matched_permission_id:
+          type: string
+          format: uuid
+          nullable: true
+    SyncIdentityRequest:
+      type: object
+      required: [identity_provider, subject, email]
+      properties:
+        identity_provider:
+          type: string
+          example: keycloak
+        subject:
+          type: string
+          example: user-subject
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        is_verified:
+          type: boolean
+    SyncIdentityResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserResponse"
+        created:
+          type: boolean
+    IntrospectSessionResponse:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        identity_provider:
+          type: string
+        subject:
+          type: string
+        is_active:
+          type: boolean
+        is_verified:
+          type: boolean
+    SessionItemResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        access_expires_at: { type: string, format: date-time }
+        refresh_expires_at: { type: string, format: date-time }
+        revoked_at: { type: string, format: date-time, nullable: true }
+        replaced_by_session_id: { type: string, format: uuid, nullable: true }
+        last_used_at: { type: string, format: date-time, nullable: true }
+        ip_address: { type: string }
+        user_agent: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ListSessionsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionItemResponse"
+        total: { type: integer, format: int64 }
+        limit: { type: integer }
+        offset: { type: integer }
+    UserRoleResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        role_id: { type: string, format: uuid }
+        role:
+          $ref: "#/components/schemas/RoleResponse"
+        created_at: { type: string, format: date-time }
+    RolePermissionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        role_id: { type: string, format: uuid }
+        permission_id: { type: string, format: uuid }
+        permission:
+          $ref: "#/components/schemas/PermissionResponse"
+        created_at: { type: string, format: date-time }
+    CreateServiceClientRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: billing-service
+        display_name:
+          type: string
+        description:
+          type: string
+        is_active:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties: true
+    CreateServiceClientResponse:
+      type: object
+      properties:
+        client:
+          $ref: "#/components/schemas/ServiceClientResponse"
+        api_key:
+          type: string
+          description: Plain service key returned only once.
+          example: rbac_sk_example
+    ServiceClientResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        display_name: { type: string }
+        description: { type: string }
+        key_prefix: { type: string }
+        is_active: { type: boolean }
+        last_used_at: { type: string, format: date-time, nullable: true }
+        metadata:
+          type: object
+          additionalProperties: true
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ListServiceClientsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceClientResponse"
+        total: { type: integer, format: int64 }
+        limit: { type: integer }
+        offset: { type: integer }
+    AuditLogResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        actor_user_id: { type: string, format: uuid, nullable: true }
+        event_type: { type: string }
+        target_type: { type: string }
+        target_id: { type: string, format: uuid, nullable: true }
+        service: { type: string }
+        resource: { type: string }
+        action: { type: string }
+        allowed: { type: boolean, nullable: true }
+        reason: { type: string }
+        request_id: { type: string }
+        trace_id: { type: string }
+        span_id: { type: string }
+        ip_address: { type: string }
+        user_agent: { type: string }
+        metadata:
+          type: object
+          additionalProperties: true
+        created_at: { type: string, format: date-time }
+    ListAuditLogsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogResponse"
+        total: { type: integer, format: int64 }
+        limit: { type: integer }
+        offset: { type: integer }

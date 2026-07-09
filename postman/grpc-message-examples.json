@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "x-service-name": "billing-service",
+    "x-service-key": "rbac_sk_demo_billing_service_key"
+  },
+  "AuthorizeApprove": {
+    "identity_provider": "local",
+    "subject": "demo-finance-sub",
+    "service": "billing",
+    "resource": "invoices",
+    "action": "approve"
+  },
+  "AuthorizeDenied": {
+    "identity_provider": "local",
+    "subject": "demo-finance-sub",
+    "service": "billing",
+    "resource": "invoices",
+    "action": "delete"
+  },
+  "SyncIdentity": {
+    "identity_provider": "keycloak",
+    "subject": "postman-grpc-keycloak-user-sub",
+    "email": "postman-grpc-keycloak@example.com",
+    "username": "postman_grpc_keycloak",
+    "first_name": "Postman",
+    "last_name": "Grpc",
+    "is_verified": true
+  },
+  "IntrospectSession": {
+    "session": "PASTE_FINANCE_SESSION_HERE"
+  }
+}

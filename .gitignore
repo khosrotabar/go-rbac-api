@@ -1,0 +1,9 @@
+.DS_Store
+bin/
+tmp/
+*.test
+*.out
+.env
+logs/*.log
+config/config-local.override.yml
+.cache/

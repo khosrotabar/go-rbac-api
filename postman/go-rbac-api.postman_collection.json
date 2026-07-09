@@ -1,0 +1,2330 @@
+{
+  "info": {
+    "_postman_id": "a5f8c9a9-0b6d-4fa9-9b57-dcae87b03442",
+    "name": "Go RBAC API - Full Local Test Suite",
+    "description": "Full local REST test collection for the reusable Go RBAC / Authorization Service. Import with the Go RBAC API - Local environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "description": "",
+      "item": [
+        {
+          "name": "GET Health",
+          "id": "go-rbac-0001",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Checks RBAC HTTP health endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Metrics",
+          "id": "go-rbac-0002",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/metrics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "metrics"
+              ]
+            },
+            "description": "Checks Prometheus metrics endpoint."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth - Sessions",
+      "description": "",
+      "item": [
+        {
+          "name": "Admin Login",
+          "id": "go-rbac-0003",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in the local admin user and saves admin_session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"login success\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.session).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"admin_session\", json.data.session);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Finance Login",
+          "id": "go-rbac-0004",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in the local finance user and saves finance_session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{finance_email}}\",\n  \"password\": \"{{finance_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"login success\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.session).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"finance_session\", json.data.session);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Viewer Login",
+          "id": "go-rbac-0005",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in the local viewer user and saves viewer_session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{viewer_email}}\",\n  \"password\": \"{{viewer_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"login success\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.session).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"viewer_session\", json.data.session);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Admin Session",
+          "id": "go-rbac-0006",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Refreshes the admin session. This replaces admin_session with the new session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"refresh success\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.session).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"refreshed_session\", json.data.session);",
+                  "pm.environment.set(\"admin_session\", json.data.session);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Finance Session",
+          "id": "go-rbac-extra-refresh-finance-session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{finance_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Refreshes the finance user session and stores the new session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"refresh success\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.session).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"finance_session\", json.data.session);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Viewer Session",
+          "id": "go-rbac-extra-refresh-viewer-session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{viewer_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Refreshes the viewer user session and stores the new session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test(\"refresh success\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.session).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"viewer_session\", json.data.session);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List My Sessions",
+          "id": "go-rbac-0007",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "sessions"
+              ]
+            },
+            "description": "Lists sessions for the current admin session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout Current Session - Run Last",
+          "id": "go-rbac-0008",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Logs out the current admin session. Run this only after other admin requests."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service Auth - Runtime APIs",
+      "description": "",
+      "item": [
+        {
+          "name": "Authorize Finance Approve - HTTP",
+          "id": "go-rbac-0009",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Name",
+                "value": "{{service_name}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Key",
+                "value": "{{service_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/authorize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "authorize"
+              ]
+            },
+            "description": "Checks that finance can approve invoices.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity_provider\": \"{{identity_provider}}\",\n  \"subject\": \"{{finance_subject}}\",\n  \"service\": \"billing\",\n  \"resource\": \"invoices\",\n  \"action\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"allowed\", function () { pm.expect(json.success).to.eql(true); pm.expect(json.data.allowed).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Authorize Finance Delete - Denied",
+          "id": "go-rbac-0010",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Name",
+                "value": "{{service_name}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Key",
+                "value": "{{service_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/authorize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "authorize"
+              ]
+            },
+            "description": "Checks that finance cannot delete invoices.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity_provider\": \"{{identity_provider}}\",\n  \"subject\": \"{{finance_subject}}\",\n  \"service\": \"billing\",\n  \"resource\": \"invoices\",\n  \"action\": \"delete\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"denied\", function () { pm.expect(json.success).to.eql(true); pm.expect(json.data.allowed).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sync Keycloak Identity - HTTP",
+          "id": "go-rbac-0011",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Name",
+                "value": "{{service_name}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Key",
+                "value": "{{service_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/identities/sync",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identities",
+                "sync"
+              ]
+            },
+            "description": "Syncs an external Keycloak-style identity through service auth.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity_provider\": \"keycloak\",\n  \"subject\": \"postman-keycloak-user-sub\",\n  \"email\": \"postman-keycloak@example.com\",\n  \"username\": \"postman_keycloak\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Keycloak\",\n  \"is_verified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"identity synced\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.user.email).to.eql(\"postman-keycloak@example.com\");",
+                  "  pm.expect(json.data.created).to.be.a(\"boolean\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Introspect Finance Session - HTTP",
+          "id": "go-rbac-0012",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Service-Name",
+                "value": "{{service_name}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Key",
+                "value": "{{service_key}}",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Session",
+                "value": "{{finance_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/introspect",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "introspect"
+              ]
+            },
+            "description": "Service-authenticated introspection of finance user session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"finance session introspected\", function () { pm.expect(json.success).to.eql(true); pm.expect(json.data.email).to.eql(\"finance@example.com\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Users",
+      "description": "",
+      "item": [
+        {
+          "name": "GET List Users",
+          "id": "go-rbac-0013",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Lists users as admin."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET List Users Page With Limit 2",
+          "id": "go-rbac-0014",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users?limit=2&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Lists first page of users with limit 2."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET List Users Offset 2",
+          "id": "go-rbac-0015",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users?limit=2&offset=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "offset",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Lists second page of users with offset 2."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Demo User",
+          "id": "go-rbac-0016",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Creates a local demo user with a plain password and saves created_user_id. Duplicate conflict is accepted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"postman-user@example.com\",\n  \"username\": \"postman_user\",\n  \"password\": \"Postman@123456!\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"User\",\n  \"is_active\": true,\n  \"is_verified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"create accepted\", function () { pm.expect([200, 201, 409]).to.include(pm.response.code); });",
+                  "if (pm.response.code !== 409) {",
+                  "  const json = pm.response.json();",
+                  "  const id = json.data && (json.data.id || (json.data.user && json.data.user.id) || (json.data.role && json.data.role.id) || (json.data.permission && json.data.permission.id));",
+                  "  if (id) pm.environment.set(\"created_user_id\", id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Get Created User",
+          "id": "go-rbac-0017",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{created_user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{created_user_id}}"
+              ]
+            },
+            "description": "Gets the user created by POST Create Demo User. Requires created_user_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Roles",
+      "description": "",
+      "item": [
+        {
+          "name": "GET List Roles",
+          "id": "go-rbac-0018",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Lists roles as admin."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Lookup Billing Finance Manager Role",
+          "id": "go-rbac-0019",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/lookup?service=billing&name=finance_manager",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "service",
+                  "value": "billing"
+                },
+                {
+                  "key": "name",
+                  "value": "finance_manager"
+                }
+              ]
+            },
+            "description": "Looks up the seeded billing finance_manager role."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Postman Role",
+          "id": "go-rbac-0020",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles"
+              ]
+            },
+            "description": "Creates a Postman role and saves created_role_id. Duplicate conflict is accepted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": \"billing\",\n  \"name\": \"postman_auditor\",\n  \"display_name\": \"Postman Auditor\",\n  \"description\": \"Role created from Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"create accepted\", function () { pm.expect([200, 201, 409]).to.include(pm.response.code); });",
+                  "if (pm.response.code !== 409) {",
+                  "  const json = pm.response.json();",
+                  "  const id = json.data && (json.data.id || (json.data.user && json.data.user.id) || (json.data.role && json.data.role.id) || (json.data.permission && json.data.permission.id));",
+                  "  if (id) pm.environment.set(\"created_role_id\", id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Permissions",
+      "description": "",
+      "item": [
+        {
+          "name": "GET List Permissions",
+          "id": "go-rbac-0021",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Lists permissions as admin."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Lookup Permission By Parts",
+          "id": "go-rbac-0022",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions/lookup?service=billing&resource=invoices&action=approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "service",
+                  "value": "billing"
+                },
+                {
+                  "key": "resource",
+                  "value": "invoices"
+                },
+                {
+                  "key": "action",
+                  "value": "approve"
+                }
+              ]
+            },
+            "description": "Looks up billing.invoices.approve by parts."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Lookup Permission By Name",
+          "id": "go-rbac-0023",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions/by-name?name=billing.invoices.approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions",
+                "by-name"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "billing.invoices.approve"
+                }
+              ]
+            },
+            "description": "Looks up billing.invoices.approve by name."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Postman Permission",
+          "id": "go-rbac-0024",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "permissions"
+              ]
+            },
+            "description": "Creates a Postman permission and saves created_permission_id. Duplicate conflict is accepted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": \"billing\",\n  \"resource\": \"reports\",\n  \"action\": \"read\",\n  \"display_name\": \"Read Billing Reports\",\n  \"description\": \"Permission created from Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"create accepted\", function () { pm.expect([200, 201, 409]).to.include(pm.response.code); });",
+                  "if (pm.response.code !== 409) {",
+                  "  const json = pm.response.json();",
+                  "  const id = json.data && (json.data.id || (json.data.user && json.data.user.id) || (json.data.role && json.data.role.id) || (json.data.permission && json.data.permission.id));",
+                  "  if (id) pm.environment.set(\"created_permission_id\", id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Assignments",
+      "description": "",
+      "item": [
+        {
+          "name": "GET Finance User Roles",
+          "id": "go-rbac-0025",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{created_user_id}}",
+                "roles"
+              ]
+            },
+            "description": "Lists roles for created_user_id. Run create user first."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Assign Created Role To Created User",
+          "id": "go-rbac-0026",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/roles/{{created_role_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{created_user_id}}",
+                "roles",
+                "{{created_role_id}}"
+              ]
+            },
+            "description": "Assigns created_role_id to created_user_id. Run create user and create role first."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"accepted status\", function () { pm.expect([200, 201, 409]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Remove Created Role From Created User",
+          "id": "go-rbac-0027",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{created_user_id}}/roles/{{created_role_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{created_user_id}}",
+                "roles",
+                "{{created_role_id}}"
+              ]
+            },
+            "description": "Removes created_role_id from created_user_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"accepted status\", function () { pm.expect([200, 204, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Role Permissions",
+          "id": "go-rbac-0028",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/{{created_role_id}}/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                "{{created_role_id}}",
+                "permissions"
+              ]
+            },
+            "description": "Lists permissions for created_role_id. Run create role first."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Assign Created Permission To Created Role",
+          "id": "go-rbac-0029",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/{{created_role_id}}/permissions/{{created_permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                "{{created_role_id}}",
+                "permissions",
+                "{{created_permission_id}}"
+              ]
+            },
+            "description": "Assigns created_permission_id to created_role_id. Run create role and create permission first."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"accepted status\", function () { pm.expect([200, 201, 409]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Remove Created Permission From Created Role",
+          "id": "go-rbac-0030",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/{{created_role_id}}/permissions/{{created_permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roles",
+                "{{created_role_id}}",
+                "permissions",
+                "{{created_permission_id}}"
+              ]
+            },
+            "description": "Removes created_permission_id from created_role_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"accepted status\", function () { pm.expect([200, 204, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin - Service Clients",
+      "description": "",
+      "item": [
+        {
+          "name": "GET List Service Clients",
+          "id": "go-rbac-0031",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/service-clients?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "service-clients"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Lists service clients as admin."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Create Postman Service Client",
+          "id": "go-rbac-0032",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/service-clients",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "service-clients"
+              ]
+            },
+            "description": "Creates a service client. The API key is returned only once; this request saves it as created_service_client_key. Duplicate conflict is accepted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{created_service_client_name}}\",\n  \"display_name\": \"Postman Billing Service\",\n  \"description\": \"Service client created from Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"create accepted\", function () { pm.expect([200, 201, 409]).to.include(pm.response.code); });",
+                  "if (pm.response.code !== 409) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.api_key) pm.environment.set(\"created_service_client_key\", json.data.api_key);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "description": "",
+      "item": [
+        {
+          "name": "GET Audit Logs",
+          "id": "go-rbac-0033",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit-logs?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Lists audit logs as admin."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"audit list\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Billing Service Demo",
+      "description": "",
+      "item": [
+        {
+          "name": "GET Billing Invoices - No Auth Should Fail",
+          "id": "go-rbac-extra-get-billing-invoices-no-auth-should-fail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Billing requires Authorization session or explicit fake identity headers."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Billing Invoices - Fake Header Mode",
+          "id": "go-rbac-extra-get-billing-invoices-fake-header-mode",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Identity-Provider",
+                "value": "{{identity_provider}}",
+                "type": "text"
+              },
+              {
+                "key": "X-User-Subject",
+                "value": "{{finance_subject}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Uses explicit fake demo identity headers. Both headers are required."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Billing Invoices - Missing Fake Subject Should Fail",
+          "id": "go-rbac-extra-get-billing-invoices-missing-fake-subject-should-fail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Identity-Provider",
+                "value": "{{identity_provider}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Fake mode must fail when X-User-Subject is missing."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Billing Invoices - Finance Session",
+          "id": "go-rbac-0034",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{finance_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Lists invoices using finance local session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Billing Approve Invoice - Finance Session",
+          "id": "go-rbac-0035",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{finance_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices/inv_001/approve",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "inv_001",
+                "approve"
+              ]
+            },
+            "description": "Approves an invoice using finance session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success true\", function () { pm.expect(json.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Billing Delete Invoice - Finance Should Fail",
+          "id": "go-rbac-0036",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{finance_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices/inv_001",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "inv_001"
+              ]
+            },
+            "description": "Finance lacks delete permission, should return 403."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Billing Invoices - Viewer Session",
+          "id": "go-rbac-0037",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{viewer_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Lists invoices using viewer local session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Billing Approve Invoice - Viewer Should Fail",
+          "id": "go-rbac-0038",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{viewer_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices/inv_001/approve",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "inv_001",
+                "approve"
+              ]
+            },
+            "description": "Viewer lacks approve permission, should return 403."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "description": "",
+      "item": [
+        {
+          "name": "Authorize Without Service Headers Should Fail",
+          "id": "go-rbac-0040",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/authorize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "authorize"
+              ]
+            },
+            "description": "Authorize requires service headers and should fail without them.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity_provider\": \"{{identity_provider}}\",\n  \"subject\": \"{{finance_subject}}\",\n  \"service\": \"billing\",\n  \"resource\": \"invoices\",\n  \"action\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Users Without Session Should Fail",
+          "id": "go-rbac-0041",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Admin users endpoint requires Authorization session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Introspect Without X-User-Session Should Fail",
+          "id": "go-rbac-0042",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Service-Name",
+                "value": "{{service_name}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Service-Key",
+                "value": "{{service_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/introspect",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "introspect"
+              ]
+            },
+            "description": "Introspection requires X-User-Session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Billing Without Auth Should Fail",
+          "id": "go-rbac-0043",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billing_url}}/api/v1/invoices",
+              "host": [
+                "{{billing_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Billing no longer defaults to a fake identity. Missing auth should fail."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Destructive / Run Last",
+      "description": "Run this folder only after all other requests because it invalidates the admin session.",
+      "item": [
+        {
+          "name": "Logout Admin Session",
+          "id": "go-rbac-0044",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Run only at the end. This invalidates admin_session."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Admin Session Is Invalid",
+          "id": "go-rbac-0045",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{admin_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Verifies the logged-out admin_session is no longer accepted."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

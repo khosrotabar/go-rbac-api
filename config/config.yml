@@ -1,0 +1,61 @@
+application:
+  name: go-rbac-api
+  environment: local
+  version: 0.1.0
+  auto_migrate: true
+
+http:
+  host: 0.0.0.0
+  port: 8080
+  read_timeout: 10s
+  write_timeout: 10s
+
+grpc_server:
+  host: 0.0.0.0
+  port: 9090
+  reflection_enabled: true
+
+postgres:
+  driver: postgres
+  host: localhost
+  port: 5432
+  user: rbac_user
+  password: rbac_password
+  dbname: rbac_db
+  ssl_mode: disable
+  time_zone: Asia/Tehran
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 300s
+  metrics_enabled: true
+  path_of_migrations: migrations
+
+log:
+  level: info
+  file_enabled: true
+  file_path: ./logs/go-rbac-api.log
+  max_lines: 10000
+  max_size_mb: 100
+  max_backups: 7
+  max_age_days: 30
+  compress: true
+
+trace:
+  enabled: true
+  provider: noop
+  enable_b3: true
+
+metrics:
+  enabled: true
+  path: /metrics
+
+authorization:
+  decision_cache_enabled: false
+  decision_cache_ttl: 5m
+  audit_enabled: true
+
+auth:
+  jwt_secret: local-dev-secret-change-me
+  issuer: go-rbac-api
+  access_token_ttl: 15m
+  refresh_token_ttl: 168h

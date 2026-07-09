@@ -1,5 +1,6 @@
 # Go RBAC API
 
+[![Go CI](https://github.com/khosrotabar/go-rbac-api/actions/workflows/go.yml/badge.svg)](https://github.com/khosrotabar/go-rbac-api/actions/workflows/go.yml)
 ![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-4169E1?logo=postgresql)
 ![gRPC](https://img.shields.io/badge/gRPC-supported-244c5a)
